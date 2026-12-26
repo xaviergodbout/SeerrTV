@@ -1,12 +1,12 @@
 [![x-g logo](https://github.com/user-attachments/assets/747c69e5-1165-48f2-b535-44608a8b7de1)](https://x-g.ca/)
 
-<img src="./docs/logo.png" alt="SeerrTV logo" width="200">
-
 # SeerrTV
 
 > An Android TV app for browsing [Seerr](https://github.com/seerr-team/seerr) and requesting movies and series with the remote.
 
 [![Download the latest APK](https://img.shields.io/badge/Download-latest_APK-222?style=for-the-badge)](../../releases/latest)
+
+<img src="./docs/logo.png" alt="SeerrTV logo" width="200">
 
 ![SeerrTV home screen showing a featured series above a row of trending posters](./docs/screenshot.jpg)
 
