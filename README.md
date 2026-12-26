@@ -24,6 +24,8 @@ The titles and artwork in these screenshots are made up.
 
 ## Install
 
+[![Download the latest APK](https://img.shields.io/badge/Download-latest_APK-222?style=for-the-badge)](../../releases/latest)
+
 You need a running Seerr server and a TV or box with Android TV or Google TV (Android 7 or later).
 
 1. Turn on ADB debugging on the TV and connect to it with `adb connect <TV address>`.
