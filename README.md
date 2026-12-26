@@ -48,6 +48,12 @@ On Windows, use `gradlew.bat` instead of `sh gradlew`. The APK is written to `ap
 
 Without a `keystore.properties` file, the APK is signed with your debug key. To use your own key, create that file next to `settings.gradle.kts` with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. Git ignores both the file and the key. Android only installs an update signed with the same key as the installed app.
 
+## Credits
+
+This app was generated with [Claude](https://claude.com/claude-code).
+
+This project is not affiliated with Seerr.
+
 ## License
 
 [The Unlicense](./LICENSE)
