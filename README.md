@@ -28,11 +28,25 @@ The titles and artwork in these screenshots are made up.
 
 You need a running Seerr server and a TV or box with Android TV or Google TV (Android 7 or later).
 
-1. Turn on ADB debugging on the TV and connect to it with `adb connect <TV address>`.
-2. Download the APK and install it with `adb install -r <apk>`.
-3. For smoother navigation, run `adb shell cmd package compile -m speed -f app.seerrtv` after each install.
+### On the TV
 
-Open SeerrTV, pick your server or type its address, and sign in.
+1. Install **Downloader** from the Play Store on the TV.
+2. In the TV's settings, allow Downloader to install unknown apps.
+3. In Downloader, enter the address of `SeerrTV-1.2.1.apk` from this release, then choose **Install**.
+
+You can also send the APK from a phone or computer with **Send Files to TV**, then open it with a file manager on the TV.
+
+### With ADB
+
+Turn on ADB debugging on the TV, then run these commands from the folder with the APK:
+
+```sh
+adb connect <TV address>
+adb install -r SeerrTV-1.2.1.apk
+adb shell cmd package compile -m speed -f app.seerrtv
+```
+
+The last command is optional, but makes navigation smoother right away.
 
 ## Open a title from another app
 
