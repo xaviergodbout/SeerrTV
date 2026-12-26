@@ -1,0 +1,14 @@
+# Compiled ahead of time by Android, so that moving around is smooth from the start. The Compose libraries bring rules of
+# their own; these cover the app and the libraries that load and show artwork.
+HSPLapp/seerrtv/**->**(**)**
+Lapp/seerrtv/**;
+HSPLcoil3/**->**(**)**
+Lcoil3/**;
+HSPLokhttp3/**->**(**)**
+HSPLokio/**->**(**)**
+HSPLkotlinx/coroutines/**->**(**)**
+HSPLkotlinx/serialization/json/**->**(**)**
+HSPLandroidx/compose/foundation/**->**(**)**
+HSPLandroidx/compose/animation/**->**(**)**
+HSPLandroidx/compose/runtime/**->**(**)**
+HSPLandroidx/compose/ui/**->**(**)**

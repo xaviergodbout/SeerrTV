@@ -1,0 +1,57 @@
+[![x-g logo](https://github.com/user-attachments/assets/747c69e5-1165-48f2-b535-44608a8b7de1)](https://x-g.ca/)
+
+# SeerrTV
+
+> An Android TV app for browsing [Seerr](https://github.com/seerr-team/seerr) and requesting movies and series with the remote.
+
+[![Download the latest APK](https://img.shields.io/badge/Download-latest_APK-222?style=for-the-badge)](../../releases/latest)
+
+![SeerrTV home screen showing a featured series above a row of trending posters](./docs/screenshot.jpg)
+
+## Browse and request
+
+- Home follows the rows and order set up in Seerr. Sort **Movies** and **Series** or filter them by genre, and search for titles, people, and collections.
+- Request a movie or only the seasons you want, in 4K where your server allows it.
+- Follow your requests, and approve or decline them if you manage the server.
+- Sign in with Plex, Jellyfin, Emby, a Seerr account, or an API key.
+
+| | |
+| --- | --- |
+| ![Movie page with Request, Request in 4K, and Trailer buttons](./docs/title.jpg) | ![Choosing which seasons of a series to request](./docs/request.jpg) |
+| ![Search results next to the on-screen keyboard](./docs/search.jpg) | ![List of requests with their status](./docs/requests.jpg) |
+
+The titles and artwork in these screenshots are made up.
+
+## Install
+
+You need a running Seerr server and a TV or box with Android TV or Google TV (Android 7 or later).
+
+1. Turn on ADB debugging on the TV and connect to it with `adb connect <TV address>`.
+2. Download the APK and install it with `adb install -r <apk>`.
+3. For smoother navigation, run `adb shell cmd package compile -m speed -f app.seerrtv` after each install.
+
+Open SeerrTV, pick your server or type its address, and sign in.
+
+## Open a title from another app
+
+Send `ACTION_VIEW` with `seerrtv://movie/<TMDB id>` or `seerrtv://tv/<TMDB id>`. **Back** returns to the app that sent it.
+
+## Build
+
+You need JDK 17 or later and the Android SDK.
+
+```sh
+sh gradlew testDebugUnitTest assembleRelease
+```
+
+On Windows, use `gradlew.bat` instead of `sh gradlew`. The APK is written to `app/build/outputs/apk/release/`.
+
+Without a `keystore.properties` file, the APK is signed with your debug key. To use your own key, create that file next to `settings.gradle.kts` with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. Git ignores both the file and the key. Android only installs an update signed with the same key as the installed app.
+
+## License
+
+[The Unlicense](./LICENSE)
+
+The bundled fonts (Google Sans and Figtree) and the Lucide icons keep their own [licenses](./licenses).
+
+SeerrTV is a personal project and is not affiliated with Seerr.
