@@ -112,6 +112,7 @@ class SeerrApi(val baseUrl: HttpUrl, store: KeyValueStore, private val apiKey: S
         get("media", "filter" to "allavailable", "take" to "20", "sort" to "mediaAdded")
 
     suspend fun details(type: MediaType, id: Int): MediaDetails = get("${type.wire}/$id")
+    suspend fun season(tvId: Int, number: Int): Season = get("tv/$tvId/season/$number")
     suspend fun recommendations(type: MediaType, id: Int): Page<SearchResult> = get("${type.wire}/$id/recommendations")
     suspend fun similar(type: MediaType, id: Int): Page<SearchResult> = get("${type.wire}/$id/similar")
     suspend fun collection(id: Int): Collection = get("collection/$id")

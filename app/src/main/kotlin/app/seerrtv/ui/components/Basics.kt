@@ -198,11 +198,11 @@ fun Placeholder(modifier: Modifier, shape: Shape = Shapes.Card) {
 
 /** A problem or an empty list, with the one action that helps. */
 @Composable
-fun Notice(title: String, detail: String, modifier: Modifier = Modifier, action: String? = null, onAction: () -> Unit = {}) {
+fun Notice(title: String, detail: String, modifier: Modifier = Modifier, action: String? = null, icon: ImageVector = Icons.RefreshCw, onAction: () -> Unit = {}) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(title, Type.Heading)
         Text(detail, Type.Body, Modifier.widthIn(max = 420.dp), align = TextAlign.Center)
-        if (action != null) Button(action, onAction, Modifier.padding(top = 10.dp).focusOnce(), Icons.RefreshCw)
+        if (action != null) Button(action, onAction, Modifier.padding(top = 10.dp).focusOnce(), icon)
     }
 }
 

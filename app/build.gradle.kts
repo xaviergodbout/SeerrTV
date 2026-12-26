@@ -19,8 +19,8 @@ android {
         applicationId = "app.seerrtv"
         minSdk = 24
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.2.1"
+        versionCode = 10
+        versionName = "1.3.2"
     }
 
     signingConfigs {

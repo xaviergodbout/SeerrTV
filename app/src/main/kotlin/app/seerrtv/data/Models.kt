@@ -213,6 +213,18 @@ data class Season(
     val name: String? = null,
     val episodeCount: Int = 0,
     val airDate: String? = null,
+    // Only when one season is asked for by itself.
+    val episodes: List<Episode> = emptyList(),
+)
+
+@Serializable
+data class Episode(
+    val id: Int = 0,
+    val episodeNumber: Int,
+    val name: String? = null,
+    val airDate: String? = null,
+    val overview: String? = null,
+    val stillPath: String? = null,
 )
 
 @Serializable
@@ -280,9 +292,9 @@ data class MediaDetails(
                 ?.takeIf { it.isNotBlank() }
         }
 
-    val trailerUrl: String?
-        get() = relatedVideos.firstOrNull { it.type == "Trailer" && it.site == "YouTube" && it.key != null }
-            ?.let { "https://www.youtube.com/watch?v=${it.key}" }
+    /** YouTube ids of the trailers, best first. The others step in when YouTube won't play one. */
+    val trailers: List<String>
+        get() = relatedVideos.filter { it.type == "Trailer" && it.site == "YouTube" }.mapNotNull { it.key }.distinct()
 }
 
 @Serializable

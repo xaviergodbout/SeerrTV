@@ -12,19 +12,20 @@
 
 - Home follows the rows and order set up in Seerr. Sort **Movies** and **Series** or filter them by genre, and search for titles, people, and collections.
 - Request a movie or only the seasons you want, in 4K where your server allows it.
+- Look through a show's seasons, with episode summaries and air dates, before you request anything.
+- Watch trailers without leaving the app.
 - Follow your requests, and approve or decline them if you manage the server.
 - Sign in with Plex, Jellyfin, Emby, a Seerr account, or an API key.
 
 | | |
 | --- | --- |
-| ![Movie page with Request, Request in 4K, and Trailer buttons](./docs/title.jpg) | ![Choosing which seasons of a series to request](./docs/request.jpg) |
-| ![Search results next to the on-screen keyboard](./docs/search.jpg) | ![List of requests with their status](./docs/requests.jpg) |
+| ![Series page with Request more seasons, Seasons, and Trailer buttons](./docs/title.jpg) | ![Seasons of a series next to its episodes and their air dates](./docs/seasons.jpg) |
+| ![Choosing which seasons of a series to request](./docs/request.jpg) | ![Search results next to the on-screen keyboard](./docs/search.jpg) |
+| ![Movies grid with sorting and genre filters](./docs/movies.jpg) | ![List of requests with their status](./docs/requests.jpg) |
 
 The titles and artwork in these screenshots are made up.
 
 ## Install
-
-[![Download the latest APK](https://img.shields.io/badge/Download-latest_APK-222?style=for-the-badge)](../../releases/latest)
 
 You need a running Seerr server and a TV or box with Android TV or Google TV (Android 7 or later).
 
@@ -32,7 +33,7 @@ You need a running Seerr server and a TV or box with Android TV or Google TV (An
 
 1. Install **Downloader** from the Play Store on the TV.
 2. In the TV's settings, allow Downloader to install unknown apps.
-3. In Downloader, enter the address of `SeerrTV-1.2.1.apk` from this release, then choose **Install**.
+3. In Downloader, enter the address of the APK from the [latest release](../../releases/latest), then choose **Install**.
 
 You can also send the APK from a phone or computer with **Send Files to TV**, then open it with a file manager on the TV.
 
@@ -42,11 +43,15 @@ Turn on ADB debugging on the TV, then run these commands from the folder with th
 
 ```sh
 adb connect <TV address>
-adb install -r SeerrTV-1.2.1.apk
+adb install -r <apk>
 adb shell cmd package compile -m speed -f app.seerrtv
 ```
 
 The last command is optional, but makes navigation smoother right away.
+
+### First start
+
+Open SeerrTV, pick your server or type its address, and sign in.
 
 ## Open a title from another app
 
@@ -63,12 +68,6 @@ sh gradlew testDebugUnitTest assembleRelease
 On Windows, use `gradlew.bat` instead of `sh gradlew`. The APK is written to `app/build/outputs/apk/release/`.
 
 Without a `keystore.properties` file, the APK is signed with your debug key. To use your own key, create that file next to `settings.gradle.kts` with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. Git ignores both the file and the key. Android only installs an update signed with the same key as the installed app.
-
-## Credits
-
-This app was generated with [Claude](https://claude.com/claude-code).
-
-This project is not affiliated with Seerr.
 
 ## License
 

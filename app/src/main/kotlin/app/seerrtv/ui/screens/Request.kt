@@ -204,16 +204,10 @@ private fun SeasonPicker(options: List<SeasonOption>, open: List<Int>, chosen: M
         }
         items(options, key = { it.season.seasonNumber }) { option ->
             val number = option.season.seasonNumber
-            val look = when (option.state) {
-                SeasonState.AVAILABLE -> StatusLook("Available", Icons.Check, Palette.Green)
-                SeasonState.PARTIAL -> StatusLook("Partly available", Icons.Layers, Palette.Green)
-                SeasonState.REQUESTED -> StatusLook("Requested", Icons.Clock, Palette.Indigo)
-                SeasonState.REQUESTABLE -> null
-            }
-            val episodes = option.season.episodeCount
+            val look = seasonLook(option.state)
             SeasonRow(
-                if (number == 0) "Specials" else "Season $number",
-                listOfNotNull(if (episodes == 1) "1 episode" else "$episodes episodes", option.season.airDate?.take(4)?.ifBlank { null }).joinToString(", "),
+                seasonName(number),
+                listOfNotNull(episodeCountText(option.season.episodeCount), option.season.airDate?.take(4)?.ifBlank { null }).joinToString(", "),
                 number in chosen, look,
             ) { if (look == null && choosable) { if (number in chosen) chosen.remove(number) else chosen.add(number) } }
         }

@@ -34,6 +34,8 @@ sealed interface Screen {
     data class Person(val id: Int, val name: String) : Screen
     data class Browse(val title: String, val path: String, val query: List<Pair<String, String>> = emptyList()) : Screen
     data class Collection(val id: Int) : Screen
+    data class Seasons(val details: MediaDetails) : Screen
+    data class Trailer(val videos: List<String>) : Screen
     data class Request(val type: MediaType, val details: MediaDetails, val is4k: Boolean) : Screen
     data class ManageRequest(val request: MediaRequest, val details: MediaDetails) : Screen
 }

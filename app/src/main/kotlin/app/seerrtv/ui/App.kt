@@ -41,7 +41,9 @@ import app.seerrtv.ui.screens.MainScreen
 import app.seerrtv.ui.screens.ManageRequestScreen
 import app.seerrtv.ui.screens.PersonScreen
 import app.seerrtv.ui.screens.RequestScreen
+import app.seerrtv.ui.screens.SeasonsScreen
 import app.seerrtv.ui.screens.SignInScreen
+import app.seerrtv.ui.screens.TrailerScreen
 import app.seerrtv.ui.theme.Icons
 import app.seerrtv.ui.theme.Palette
 import app.seerrtv.ui.theme.Shapes
@@ -64,6 +66,8 @@ fun App(app: AppState) {
                         is Screen.Person -> PersonScreen(app, session, entry, screen)
                         is Screen.Browse -> BrowseScreen(app, session, entry, screen)
                         is Screen.Collection -> CollectionScreen(app, session, entry, screen)
+                        is Screen.Seasons -> SeasonsScreen(session, entry, screen)
+                        is Screen.Trailer -> TrailerScreen(app, screen)
                         is Screen.Request -> RequestScreen(app, session, screen)
                         is Screen.ManageRequest -> ManageRequestScreen(app, session, screen)
                         else -> MainScreen(app, session, entry)

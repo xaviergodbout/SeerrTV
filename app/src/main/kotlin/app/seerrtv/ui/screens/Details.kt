@@ -49,7 +49,6 @@ import app.seerrtv.data.friendlyMessage
 import app.seerrtv.data.mediaList
 import app.seerrtv.data.toMediaItem
 import app.seerrtv.platform.PivotScroll
-import app.seerrtv.platform.rememberUrlOpener
 import app.seerrtv.platform.restoreFocus
 import app.seerrtv.ui.AppState
 import app.seerrtv.ui.Screen
@@ -150,8 +149,7 @@ private fun DetailsContent(app: AppState, session: Session, entry: StackEntry, s
         return
     }
 
-    val openUrl = rememberUrlOpener()
-    val actions = actionsFor(app, session, screen.type, details, openUrl)
+    val actions = actionsFor(app, session, screen.type, details)
     val first = actions.firstOrNull()?.key ?: details.credits.cast.firstOrNull()?.let { "cast-${it.id}" }
     val focus = rememberReturnFocus(entry, first, has = { key -> !key.startsWith("action-") || actions.any { it.key == key } }, allowed = { !state.menu.open })
     // A button goes away once it has done its job, so hand its focus to the next one.
@@ -231,7 +229,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.similarRow(
 }
 
 @Composable
-private fun actionsFor(app: AppState, session: Session, type: MediaType, details: MediaDetails, openUrl: (String) -> Boolean): List<Action> {
+private fun actionsFor(app: AppState, session: Session, type: MediaType, details: MediaDetails): List<Action> {
     val settings = session.settings
     val fourK = if (type == MediaType.MOVIE) settings.movie4kEnabled else settings.series4kEnabled
     return buildList {
@@ -250,9 +248,10 @@ private fun actionsFor(app: AppState, session: Session, type: MediaType, details
         if (fourK && session.user.canRequest(type, true) && RequestRules.canRequest(details, type, true, settings)) {
             add(Action("action-4k", "Request in 4K", Icons.Plus) { app.push(Screen.Request(type, details, true)) })
         }
-        details.trailerUrl?.let { url ->
-            add(Action("action-trailer", "Trailer", Icons.Play) { if (!openUrl(url)) app.show("No app on this TV can play the trailer") })
+        if (type == MediaType.TV && details.listedSeasons.isNotEmpty()) {
+            add(Action("action-seasons", "Seasons", Icons.Tv) { app.push(Screen.Seasons(details)) })
         }
+        if (details.trailers.isNotEmpty()) add(Action("action-trailer", "Trailer", Icons.Play) { app.push(Screen.Trailer(details.trailers)) })
         details.collection?.let { collection ->
             add(Action("action-collection", collection.name, Icons.Layers) { app.push(Screen.Collection(collection.id)) })
         }
