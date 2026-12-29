@@ -159,6 +159,8 @@ data class SearchResult(
     val character: String? = null,
     val job: String? = null,
     val voteCount: Int = 0,
+    val originalLanguage: String? = null,
+    val originCountry: List<String> = emptyList(),
 )
 
 @Serializable
@@ -201,7 +203,14 @@ data class CrewMember(val id: Int, val name: String = "", val job: String? = nul
 data class Credits(val cast: List<CastMember> = emptyList(), val crew: List<CrewMember> = emptyList())
 
 @Serializable
-data class RelatedVideo(val url: String? = null, val key: String? = null, val site: String? = null, val type: String? = null)
+data class RelatedVideo(
+    val url: String? = null,
+    val key: String? = null,
+    val site: String? = null,
+    val type: String? = null,
+    /** The height of the picture, such as 1080. */
+    val size: Int = 0,
+)
 
 @Serializable
 data class ExternalIds(val tvdbId: Int? = null, val imdbId: String? = null)
@@ -225,7 +234,10 @@ data class Episode(
     val airDate: String? = null,
     val overview: String? = null,
     val stillPath: String? = null,
-)
+    val voteAverage: Double = 0.0,
+) {
+    val displayName get() = name?.ifBlank { null } ?: "Episode $episodeNumber"
+}
 
 @Serializable
 data class ReleaseDate(val certification: String? = null)
@@ -292,9 +304,13 @@ data class MediaDetails(
                 ?.takeIf { it.isNotBlank() }
         }
 
-    /** YouTube ids of the trailers, best first. The others step in when YouTube won't play one. */
+    /** YouTube ids of the trailers, the sharpest first. The others step in when YouTube won't play one. */
     val trailers: List<String>
-        get() = relatedVideos.filter { it.type == "Trailer" && it.site == "YouTube" }.mapNotNull { it.key }.distinct()
+        get() = relatedVideos
+            .filter { it.type == "Trailer" && it.site == "YouTube" }
+            // Past full HD a TV app gains nothing, so from there on TMDB's own order stands.
+            .sortedByDescending { it.size.coerceAtMost(1080) }
+            .mapNotNull { it.key }.distinct()
 }
 
 @Serializable

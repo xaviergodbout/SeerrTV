@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
@@ -34,6 +35,8 @@ class TrailerControl {
     fun skip(seconds: Int) = send("skip($seconds)")
 }
 
+private const val TAG = "SeerrTrailer"
+
 /** What the page tells the app. It carries nothing but these signals, because YouTube's own page can reach it as well. */
 private class Signals(private val onReady: () -> Unit, private val onEnd: () -> Unit, private val onFail: () -> Unit) {
     private val main = Handler(Looper.getMainLooper())
@@ -46,6 +49,12 @@ private class Signals(private val onReady: () -> Unit, private val onEnd: () -> 
 
     @JavascriptInterface
     fun failed() { main.post(onFail) }
+
+    /** The picture size YouTube chose. Only written down after `adb shell setprop log.tag.SeerrTrailer DEBUG`. */
+    @JavascriptInterface
+    fun quality(text: String) {
+        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, text.take(200))
+    }
 }
 
 /**
@@ -93,6 +102,8 @@ private fun createPlayer(context: Context, video: String, signals: Signals): Web
     // Left to wrap its content, a web view lays its page out with no height at all: a trailer that is only heard.
     web.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     web.settings.javaScriptEnabled = true
+    // Lets YouTube keep what it learned about this TV and its connection, instead of starting low every time.
+    web.settings.domStorageEnabled = true
     web.settings.mediaPlaybackRequiresUserGesture = false
     web.setBackgroundColor(android.graphics.Color.BLACK)
     web.keepScreenOn = true
@@ -132,6 +143,9 @@ function onYouTubeIframeAPIReady() {
       onReady: function () { usable = true; app.ready(); player.playVideo(); },
       onStateChange: function (e) { if (e.data === YT.PlayerState.ENDED) app.ended(); },
       onError: function () { app.failed(); },
+      onPlaybackQualityChange: function (e) {
+        app.quality(e.data + ' of ' + player.getAvailableQualityLevels() + ' in ' + innerWidth + 'x' + innerHeight + ' at ' + devicePixelRatio + ', ' + player.getCurrentTime() + ' s');
+      },
       onApiChange: hideCaptions
     }
   });

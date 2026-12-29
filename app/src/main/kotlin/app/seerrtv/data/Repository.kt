@@ -24,6 +24,12 @@ class Session(val api: SeerrApi, val settings: PublicSettings, val user: User) {
     /** Statuses that changed while the app is open, so that every card shows the new one at once. */
     val statusChanges = mutableStateMapOf<String, Int>()
 
+    /** What the viewer chose under Settings. Lists that are already loaded don't follow by themselves. */
+    @Volatile
+    var anime = AnimeChoice.ALL
+
+    val episodeLengths = EpisodeLengths()
+
     fun statusOf(item: MediaItem): Int = statusChanges[item.key] ?: item.status
 
     suspend fun details(type: MediaType, id: Int, fresh: Boolean = false): MediaDetails {
@@ -49,6 +55,7 @@ class Session(val api: SeerrApi, val settings: PublicSettings, val user: User) {
     }
 
     fun isVisible(result: SearchResult): Boolean {
+        if (!anime.shows(result)) return false
         val info = result.mediaInfo ?: return true
         return when {
             settings.hideBlocklisted && info.status == MediaStatus.BLOCKLISTED -> false
@@ -88,10 +95,10 @@ class PagedList<T : Any>(
         loading = true
         error = null
         try {
-            // A page can be emptied by the "hide available" settings, so go on until something shows.
+            // A page can be emptied by what is hidden, so go on until something shows.
             var added = 0
             var tries = 0
-            while (added == 0 && !finished && tries++ < 5) {
+            while (added == 0 && !finished && tries++ < 8) {
                 val (next, hasMore) = load(page + 1)
                 page++
                 val fresh = next.filter { seen.add(keyOf(it)) }
@@ -99,6 +106,8 @@ class PagedList<T : Any>(
                 added = fresh.size
                 finished = !hasMore
             }
+            // Nothing in this many pages: more would only keep the viewer waiting.
+            if (added == 0) finished = true
         } catch (e: CancellationException) {
             throw e
         } catch (e: IOException) {

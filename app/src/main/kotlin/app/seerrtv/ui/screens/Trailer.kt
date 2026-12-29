@@ -21,7 +21,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import app.seerrtv.platform.TrailerControl
 import app.seerrtv.platform.TrailerPlayer
-import app.seerrtv.platform.rememberUrlOpener
+import app.seerrtv.platform.rememberYouTubeOpener
 import app.seerrtv.ui.AppState
 import app.seerrtv.ui.Screen
 import app.seerrtv.ui.components.Notice
@@ -41,9 +41,9 @@ fun TrailerScreen(app: AppState, screen: Screen.Trailer) {
     val video = screen.videos.getOrNull(attempt)
     Box(Modifier.fillMaxSize().background(Color.Black), Alignment.Center) {
         if (video == null) {
-            val openUrl = rememberUrlOpener()
-            Notice("This trailer can’t play here", "YouTube didn’t play it inside the app.", action = "Open in YouTube", icon = Icons.Play) {
-                if (!openUrl("https://www.youtube.com/watch?v=${screen.videos.first()}")) app.show("No app on this TV can play the trailer")
+            val youTube = rememberYouTubeOpener()
+            Notice("This trailer can’t play here", "YouTube didn’t play it inside the app.", action = "Open in ${youTube.app?.name ?: "YouTube"}", icon = Icons.Play) {
+                if (!youTube.open(screen.videos.first())) app.show("No app on this TV can play the trailer")
             }
             return@Box
         }

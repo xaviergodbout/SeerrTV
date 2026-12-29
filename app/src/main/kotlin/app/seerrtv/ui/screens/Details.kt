@@ -46,6 +46,7 @@ import app.seerrtv.data.RequestRules
 import app.seerrtv.data.RequestStatus
 import app.seerrtv.data.Session
 import app.seerrtv.data.friendlyMessage
+import app.seerrtv.data.lengthText
 import app.seerrtv.data.mediaList
 import app.seerrtv.data.toMediaItem
 import app.seerrtv.platform.PivotScroll
@@ -265,7 +266,7 @@ fun factsFor(details: MediaDetails, type: MediaType): List<String> = buildList {
     details.year?.let(::add)
     details.certification?.let(::add)
     if (type == MediaType.MOVIE) {
-        details.runtime?.takeIf { it > 0 }?.let { add(if (it >= 60) "${it / 60} h ${it % 60} min" else "$it min") }
+        details.runtime?.takeIf { it > 0 }?.let { add(lengthText(it)) }
     } else {
         val seasons = details.seasons.count { it.seasonNumber > 0 }
         if (seasons > 0) add(if (seasons == 1) "1 season" else "$seasons seasons")

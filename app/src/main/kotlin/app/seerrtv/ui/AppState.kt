@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.seerrtv.data.AnimeChoice
 import app.seerrtv.data.ApiException
 import app.seerrtv.data.KeyValueStore
 import app.seerrtv.data.MediaDetails
@@ -56,6 +57,11 @@ class StackEntry(val screen: Screen, parent: Job? = null) {
 
     /** A place of its own for one tab of this screen. */
     fun child(key: String): StackEntry = remember("child-$key") { StackEntry(screen, scope.coroutineContext[Job]) }
+
+    /** Makes that tab start afresh the next time it opens. */
+    fun forgetChild(key: String) {
+        (saved.remove("child-$key") as? StackEntry)?.scope?.cancel()
+    }
 }
 
 class AppState(private val store: KeyValueStore) {
@@ -129,7 +135,7 @@ class AppState(private val store: KeyValueStore) {
     }
 
     fun signedIn(api: SeerrApi, settings: PublicSettings, user: User) {
-        session = Session(api, settings, user)
+        session = Session(api, settings, user).also { it.anime = AnimeChoice.of(store[ANIME]) }
         replaceAll(Screen.Main)
         waitingLink?.let(::open)
     }
@@ -170,6 +176,13 @@ class AppState(private val store: KeyValueStore) {
     private fun closeLinked() {
         val first = stack.indexOfFirst { it.linked }
         if (first > 0) while (stack.size > first) pop()
+    }
+
+    /** Keeps the choice on this TV. The tabs in [showing] load again, so that they follow it. */
+    fun chooseAnime(choice: AnimeChoice, showing: List<String>) {
+        store[ANIME] = choice.saved
+        session?.anime = choice
+        stack.forEach { entry -> showing.forEach(entry::forgetChild) }
     }
 
     suspend fun signInWithApiKey(url: HttpUrl, key: String, settings: PublicSettings) {
@@ -236,5 +249,6 @@ class AppState(private val store: KeyValueStore) {
     private companion object {
         const val SERVER = "server"
         const val API_KEY = "apiKey"
+        const val ANIME = "anime"
     }
 }

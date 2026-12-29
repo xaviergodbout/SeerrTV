@@ -66,11 +66,13 @@ fun Text(
     color: Color = style.color,
     maxLines: Int = Int.MAX_VALUE,
     align: TextAlign? = null,
+    minLines: Int = 1,
 ) = BasicText(
     text,
     modifier,
     style.copy(color = color, textAlign = align ?: style.textAlign),
     maxLines = maxLines,
+    minLines = minLines,
     overflow = TextOverflow.Ellipsis,
 )
 
@@ -95,6 +97,12 @@ fun Focusable(
     Box(
         modifier
             .zIndex(if (focused) 1f else 0f)
+            .onFocusChanged {
+                if (it.isFocused && !focused) onFocus()
+                focused = it.isFocused
+            }
+            .clickable(remember { MutableInteractionSource() }, indication = null, enabled = enabled, onClick = onClick)
+            // After the focus part, so that lists scroll by the size the item really has. Counting the lift in made them jump.
             .graphicsLayer {
                 val scale = 1f + (lift - 1f) * amount
                 scaleX = scale
@@ -111,12 +119,7 @@ fun Focusable(
                         style = Stroke(2.dp.toPx()),
                     )
                 }
-            }
-            .onFocusChanged {
-                if (it.isFocused && !focused) onFocus()
-                focused = it.isFocused
-            }
-            .clickable(remember { MutableInteractionSource() }, indication = null, enabled = enabled, onClick = onClick),
+            },
         contentAlignment = Alignment.Center,
     ) { content(focused) }
 }

@@ -58,8 +58,10 @@ fun CardRow(
     LaunchedEffect(state) {
         snapshotFlow {
             val layout = state.layoutInfo
-            layout.totalItemsCount > 0 && (layout.visibleItemsInfo.lastOrNull()?.index ?: 0) >= layout.totalItemsCount - 6
-        }.collect { if (it) onNearEnd() }
+            // With the count, so that a page that brought only a few cards is followed by the next one.
+            val near = layout.totalItemsCount > 0 && (layout.visibleItemsInfo.lastOrNull()?.index ?: 0) >= layout.totalItemsCount - 6
+            if (near) layout.totalItemsCount else 0
+        }.collect { if (it > 0) onNearEnd() }
     }
     Column(modifier.fillMaxWidth().onFocusChanged { active = it.hasFocus }.padding(bottom = RowSize.Bottom)) {
         Text(

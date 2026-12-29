@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import app.seerrtv.data.AnimeChoice
 import app.seerrtv.data.MediaDetails
 import app.seerrtv.data.MediaRequest
 import app.seerrtv.data.MediaStatus
@@ -280,11 +281,15 @@ fun ago(timestamp: String, now: Long = System.currentTimeMillis()): String? {
     }
 }
 
+/** The tabs whose lists follow the anime setting. */
+private val BrowsingTabs = listOf(Tab.HOME, Tab.MOVIES, Tab.SERIES, Tab.SEARCH).map { it.name }
+
 @Composable
 fun SettingsTab(app: AppState, session: Session, entry: StackEntry, focusAllowed: () -> Boolean) {
     var quota by remember { mutableStateOf<Quota?>(null) }
     var version by remember { mutableStateOf<String?>(null) }
-    val focus = rememberReturnFocus(entry, "sign-out", allowed = focusAllowed)
+    var anime by remember { mutableStateOf(session.anime) }
+    val focus = rememberReturnFocus(entry, "anime-${session.anime.saved}", allowed = focusAllowed)
     LaunchedEffect(Unit) {
         try {
             version = session.api.status().version
@@ -309,6 +314,19 @@ fun SettingsTab(app: AppState, session: Session, entry: StackEntry, focusAllowed
             Fact("App version", AppVersion)
             quota?.movie?.let(::quotaText)?.let { Fact("Movies", it) }
             quota?.tv?.let(::quotaText)?.let { Fact("Seasons", it) }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Anime", Type.Heading)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                AnimeChoice.entries.forEach { choice ->
+                    val key = "anime-${choice.saved}"
+                    Chip(choice.label, choice == anime, {
+                        anime = choice
+                        app.chooseAnime(choice, BrowsingTabs)
+                    }, focus.target(key), onFocus = { focus.remember(key) })
+                }
+            }
+            Text(anime.detail, Type.Small, maxLines = 1)
         }
         Button("Sign out", app::signOut, focus.target("sign-out"), Icons.LogOut)
     }

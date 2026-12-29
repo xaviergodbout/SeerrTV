@@ -55,6 +55,7 @@ import app.seerrtv.ui.components.Poster
 import app.seerrtv.ui.components.StatusLook
 import app.seerrtv.ui.components.Text
 import app.seerrtv.ui.components.focusOnce
+import app.seerrtv.ui.components.tryFocus
 import app.seerrtv.ui.theme.Icons
 import app.seerrtv.ui.theme.Palette
 import app.seerrtv.ui.theme.Shapes
@@ -77,6 +78,10 @@ private class SeasonsState(private val session: Session, private val tvId: Int, 
     val loaded = mutableStateMapOf<Int, Season>()
     val errors = mutableStateMapOf<Int, String>()
 
+    /** The episode in the window, or the last one that was. */
+    var opened by mutableStateOf<Episode?>(null)
+    var windowOpen by mutableStateOf(false)
+
     suspend fun load(number: Int) {
         if (number in loaded) return
         errors.remove(number)
@@ -98,6 +103,7 @@ fun SeasonsScreen(session: Session, entry: StackEntry, screen: Screen.Seasons) {
         RequestRules.seasonOptions(details, false, session.settings).associate { it.season.seasonNumber to seasonLook(it.state) }
     }
     val selected = remember { FocusRequester() }
+    val returnTo = remember { FocusRequester() }
 
     LaunchedEffect(state.selected) {
         // Skips the seasons that go by while the viewer holds a direction.
@@ -134,7 +140,10 @@ fun SeasonsScreen(session: Session, entry: StackEntry, screen: Screen.Seasons) {
                 when {
                     season != null && season.episodes.isEmpty() ->
                         Notice("No episodes listed yet", "They show here once they are announced.", Modifier.fillMaxWidth().padding(top = 180.dp))
-                    season != null -> Episodes(session, season.episodes)
+                    season != null -> Episodes(session, season.episodes, state.opened, returnTo) {
+                        state.opened = it
+                        state.windowOpen = true
+                    }
                     error != null -> Column(Modifier.fillMaxWidth().padding(top = 180.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("The episodes didn’t load", Type.Heading)
                         Text(error, Type.Body, Modifier.padding(vertical = 8.dp), align = TextAlign.Center)
@@ -145,6 +154,13 @@ fun SeasonsScreen(session: Session, entry: StackEntry, screen: Screen.Seasons) {
                     }
                 }
             }
+        }
+    }
+    val episode = state.opened
+    if (state.windowOpen && episode != null) {
+        EpisodeWindow(session, details, state.selected, episode) {
+            returnTo.tryFocus()
+            state.windowOpen = false
         }
     }
 }
@@ -178,7 +194,7 @@ private fun SeasonEntry(season: Season, look: StatusLook?, current: Boolean, mod
 private val EpisodeHeight = 84.dp
 
 @Composable
-private fun Episodes(session: Session, episodes: List<Episode>) {
+private fun Episodes(session: Session, episodes: List<Episode>, opened: Episode?, returnTo: FocusRequester, onOpen: (Episode) -> Unit) {
     val today = remember { today() }
     LazyColumn(
         Modifier.fillMaxSize().restoreFocus(),
@@ -187,13 +203,15 @@ private fun Episodes(session: Session, episodes: List<Episode>) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
         cacheWindow = CacheWindows.Column,
     ) {
-        items(episodes, key = { it.episodeNumber }) { episode -> EpisodeRow(session, episode, today) }
+        items(episodes, key = { it.episodeNumber }) { episode ->
+            EpisodeRow(session, episode, today, if (episode === opened) Modifier.focusRequester(returnTo) else Modifier) { onOpen(episode) }
+        }
     }
 }
 
 @Composable
-private fun EpisodeRow(session: Session, episode: Episode, today: String) {
-    Focusable({}, Modifier.fillMaxWidth(), lift = 1.01f, ring = false) { focused ->
+private fun EpisodeRow(session: Session, episode: Episode, today: String, modifier: Modifier, onOpen: () -> Unit) {
+    Focusable(onOpen, modifier.fillMaxWidth(), lift = 1.01f, ring = false) { focused ->
         val ink = if (focused) Palette.Ink else Palette.Ivory
         val soft = if (focused) Palette.Ink.copy(alpha = 0.75f) else Palette.Soft
         Row(
@@ -203,8 +221,7 @@ private fun EpisodeRow(session: Session, episode: Episode, today: String) {
             Poster(session.image(episode.stillPath, "w300"), "", Modifier.size(121.dp, 68.dp))
             Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val name = episode.name?.ifBlank { null } ?: "Episode ${episode.episodeNumber}"
-                    Text("${episode.episodeNumber}. $name", Type.Label, Modifier.weight(1f), color = ink, maxLines = 1)
+                    Text("${episode.episodeNumber}. ${episode.displayName}", Type.Label, Modifier.weight(1f), color = ink, maxLines = 1)
                     val airs = airText(episode.airDate, today)
                     val coming = episode.airDate.orEmpty() > today || episode.airDate.isNullOrBlank()
                     Text(airs, Type.Small, color = if (focused) Palette.Ink else if (coming) Palette.Amber else Palette.Soft, maxLines = 1)

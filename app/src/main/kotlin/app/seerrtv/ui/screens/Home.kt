@@ -284,13 +284,14 @@ private fun SpotlightText(session: Session, state: HomeState) {
         shown = state.spotlight
     }
     val spotlight = shown ?: return
+    // Everything keeps its place whatever the title: a longer name grows upwards, and the text always has room for three lines.
     Column(Modifier.widthIn(max = 500.dp), Arrangement.spacedBy(9.dp)) {
         Text(spotlight.title, Type.Hero, maxLines = 2)
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.height(20.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
             Facts(spotlight.facts, spotlight.rating)
             spotlight.item?.let { mediaStatusLook(session.statusOf(it)) }?.let { StatusLabel(it) }
         }
-        if (spotlight.overview.isNotBlank()) Text(spotlight.overview, Type.Body, maxLines = 3)
+        Text(spotlight.overview, Type.Body, maxLines = 3, minLines = 3)
     }
 }
 

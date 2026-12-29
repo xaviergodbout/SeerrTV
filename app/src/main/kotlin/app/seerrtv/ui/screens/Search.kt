@@ -86,7 +86,8 @@ class SearchState(private val session: Session) {
 
     private fun listFor(text: String) = PagedList<SearchResult>({ "${it.mediaType}-${it.id}" }) { page ->
         val found = if (text.isEmpty()) session.api.results("discover/trending", page) else session.api.search(text, page)
-        found.results to (page < found.totalPages)
+        // Someone who types a name wants to find it, so only the suggestions follow the anime setting.
+        (if (text.isEmpty()) found.results.filter(session.anime::shows) else found.results) to (page < found.totalPages)
     }
 }
 
@@ -139,8 +140,8 @@ private fun Results(app: AppState, session: Session, entry: StackEntry, state: S
     val list = state.results
     val grid = state.grid
     LaunchedEffect(list) {
-        snapshotFlow { (grid.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= list.items.size - 8 }
-            .collect { if (it) entry.scope.launch { list.loadMore() } }
+        snapshotFlow { list.items.size to ((grid.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= list.items.size - 8) }
+            .collect { (_, near) -> if (near) entry.scope.launch { list.loadMore() } }
     }
     val pivot = with(LocalDensity.current) { 14.dp.toPx() }
     PivotScroll({ pivot }) {

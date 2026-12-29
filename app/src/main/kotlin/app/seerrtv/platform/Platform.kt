@@ -114,6 +114,42 @@ fun rememberUrlOpener(): (String) -> Boolean {
     }
 }
 
+/** An app that plays YouTube's videos. */
+class YouTubeApp(val name: String, internal val id: String)
+
+private val YouTubeApps = listOf(
+    YouTubeApp("TizenTube", "io.gh.reisxd.tizentube.cobalt"),
+    YouTubeApp("YouTube", "com.google.android.youtube.tv"),
+    YouTubeApp("YouTube", "com.google.android.youtube"),
+)
+
+/** Opens a YouTube video in the app for it. [app] is null when the TV has none, and then whatever opens web pages gets it. */
+class YouTubeOpener(val app: YouTubeApp?, val open: (video: String) -> Boolean)
+
+@Composable
+fun rememberYouTubeOpener(): YouTubeOpener {
+    val context = LocalContext.current
+    val openUrl = rememberUrlOpener()
+    return remember(context) {
+        fun intent(video: String, app: YouTubeApp) =
+            Intent(Intent.ACTION_VIEW, Uri.parse(watchUrl(video))).setPackage(app.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        // An app that is installed but turned off isn't found here. The manifest names the ones to look for.
+        val app = YouTubeApps.firstOrNull { intent("x", it).resolveActivity(context.packageManager) != null }
+        YouTubeOpener(app) { video ->
+            try {
+                if (app == null) openUrl(watchUrl(video)) else {
+                    context.startActivity(intent(video, app))
+                    true
+                }
+            } catch (_: ActivityNotFoundException) {
+                openUrl(watchUrl(video))
+            }
+        }
+    }
+}
+
+private fun watchUrl(video: String) = "https://www.youtube.com/watch?v=$video"
+
 /** Goes back to the app that was in front before this one. */
 @Composable
 fun rememberLeave(): () -> Unit {
