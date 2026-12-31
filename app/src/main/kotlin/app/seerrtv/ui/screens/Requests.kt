@@ -47,6 +47,8 @@ import app.seerrtv.platform.restoreFocus
 import app.seerrtv.ui.AppState
 import app.seerrtv.ui.Screen
 import app.seerrtv.ui.StackEntry
+import app.seerrtv.ui.UpdateStatus
+import app.seerrtv.ui.Updates
 import app.seerrtv.ui.components.Backdrop
 import app.seerrtv.ui.components.Button
 import app.seerrtv.ui.components.ButtonKind
@@ -55,6 +57,7 @@ import app.seerrtv.ui.components.Focusable
 import app.seerrtv.ui.components.Notice
 import app.seerrtv.ui.components.Placeholder
 import app.seerrtv.ui.components.Poster
+import app.seerrtv.ui.components.ReturnFocus
 import app.seerrtv.ui.components.StatusLabel
 import app.seerrtv.ui.components.Text
 import app.seerrtv.ui.components.focusOnce
@@ -315,20 +318,73 @@ fun SettingsTab(app: AppState, session: Session, entry: StackEntry, focusAllowed
             quota?.movie?.let(::quotaText)?.let { Fact("Movies", it) }
             quota?.tv?.let(::quotaText)?.let { Fact("Seasons", it) }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Anime", Type.Heading)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                AnimeChoice.entries.forEach { choice ->
-                    val key = "anime-${choice.saved}"
-                    Chip(choice.label, choice == anime, {
-                        anime = choice
-                        app.chooseAnime(choice, BrowsingTabs)
-                    }, focus.target(key), onFocus = { focus.remember(key) })
+        Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
+            Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
+                Text("Anime", Type.Heading)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    AnimeChoice.entries.forEach { choice ->
+                        val key = "anime-${choice.saved}"
+                        Chip(choice.label, choice == anime, {
+                            anime = choice
+                            app.chooseAnime(choice, BrowsingTabs)
+                        }, focus.target(key), onFocus = { focus.remember(key) })
+                    }
                 }
+                Text(anime.detail, Type.Small, minLines = 3)
             }
-            Text(anime.detail, Type.Small, maxLines = 1)
+            UpdateSettings(app.updates, focus, Modifier.weight(1f))
         }
         Button("Sign out", app::signOut, focus.target("sign-out"), Icons.LogOut)
+    }
+}
+
+/** Whether updates go in by themselves, and what there is to do about them now. */
+@Composable
+private fun UpdateSettings(updates: Updates, focus: ReturnFocus, modifier: Modifier) {
+    val status = updates.status
+    fun at(key: String) = focus.target(key)
+    Column(modifier, Arrangement.spacedBy(8.dp)) {
+        Text("Automatic updates", Type.Heading)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("On" to true, "Off" to false).forEach { (label, on) ->
+                val key = "updates-$label"
+                Chip(label, updates.automatic == on, { updates.chooseAutomatic(on) }, at(key)) { focus.remember(key) }
+            }
+        }
+        Text(updateText(status, updates), Type.Small, minLines = 3)
+        // One button that changes its words, so that focus stays on it while an update moves along.
+        Button(
+            when (status) {
+                is UpdateStatus.Available -> "Update to ${status.update.version}"
+                is UpdateStatus.Checking -> "Checking"
+                is UpdateStatus.Downloading -> "Downloading ${(status.progress * 100).toInt()}%"
+                is UpdateStatus.Installing -> "Installing"
+                else -> "Check for updates"
+            },
+            { if (status is UpdateStatus.Available) updates.install(status.update) else updates.check() },
+            at("updates-go"),
+            if (status is UpdateStatus.Available) Icons.Download else Icons.RefreshCw,
+            if (status is UpdateStatus.Available) ButtonKind.PRIMARY else ButtonKind.PLAIN,
+            busy = status is UpdateStatus.Checking || status is UpdateStatus.Downloading || status is UpdateStatus.Installing,
+            onFocus = { focus.remember("updates-go") },
+        )
+    }
+}
+
+private fun updateText(status: UpdateStatus, updates: Updates): String = when (status) {
+    is UpdateStatus.Available -> status.problem ?: "Version ${status.update.version} is out. ${
+        if (updates.automatic && !updates.allowed) "SeerrTV still needs permission to install it. Choose On again, or use the button."
+        else if (updates.goesByItself(status.update)) "It goes in once you leave the app, or right away with the button."
+        else "The app closes when it updates. Open it again afterwards."
+    }"
+    is UpdateStatus.Downloading, is UpdateStatus.Installing -> "The app closes when it updates. Open it again afterwards."
+    is UpdateStatus.Failed -> status.message
+    is UpdateStatus.UpToDate -> "You have the newest version."
+    else -> when {
+        updates.automatic && !updates.allowed -> "SeerrTV still needs permission to install apps. Choose On again to allow it."
+        !updates.automatic -> "SeerrTV tells you when there is a new version."
+        updates.silent -> "New versions go in once you leave the app."
+        else -> "This TV asks you to confirm each update, so SeerrTV tells you when there is one."
     }
 }
 

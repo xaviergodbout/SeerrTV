@@ -6,6 +6,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import app.seerrtv.data.TitleLink
+import app.seerrtv.platform.ApkInstaller
+import app.seerrtv.platform.AppVersion
 import app.seerrtv.platform.PreferencesStore
 import app.seerrtv.platform.imageLoader
 import app.seerrtv.ui.App
@@ -15,7 +17,7 @@ import coil3.SingletonImageLoader
 
 class SeerrApplication : Application(), SingletonImageLoader.Factory {
     /** Lives as long as the process, so that leaving the app and coming back keeps the viewer's place. */
-    val state by lazy { AppState(PreferencesStore(this)).also { it.start() } }
+    val state by lazy { AppState(PreferencesStore(this), ApkInstaller(this), AppVersion).also { it.start() } }
 
     override fun newImageLoader(context: PlatformContext) = imageLoader(context)
 }
@@ -33,6 +35,11 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handle(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        state.shown()
     }
 
     override fun onStop() {

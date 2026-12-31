@@ -11,6 +11,7 @@ import app.seerrtv.data.MediaDetails
 import app.seerrtv.data.MediaRequest
 import app.seerrtv.data.MediaType
 import app.seerrtv.data.PublicSettings
+import app.seerrtv.data.Releases
 import app.seerrtv.data.SeerrApi
 import app.seerrtv.data.Session
 import app.seerrtv.data.TitleLink
@@ -64,7 +65,7 @@ class StackEntry(val screen: Screen, parent: Job? = null) {
     }
 }
 
-class AppState(private val store: KeyValueStore) {
+class AppState(private val store: KeyValueStore, installer: Installer, version: String, releases: Releases = Releases()) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -88,6 +89,16 @@ class AppState(private val store: KeyValueStore) {
 
     /** True from Back on a linked page until the app is out of sight, so that nothing changes on screen meanwhile. */
     private var leaving = false
+
+    /** True while the viewer is in another app that this one sent them to, such as YouTube. */
+    private var handedOver = false
+
+    // Nothing may cover YouTube's player, so messages about updates wait for another time.
+    val updates = Updates(store, installer, releases, version, scope) { text ->
+        val free = stack.last().screen !is Screen.Trailer
+        if (free) show(text)
+        free
+    }
 
     val savedServer: String? get() = store[SERVER]
 
@@ -166,8 +177,20 @@ class AppState(private val store: KeyValueStore) {
         return leaving
     }
 
+    /** The viewer goes to another app for a moment and comes back to where they are. */
+    fun handOver() {
+        handedOver = true
+    }
+
+    /** Called when the app comes to the front, also from a panel that covered part of it, such as the TV’s settings. */
+    fun shown() {
+        handedOver = false
+        updates.shown()
+    }
+
     /** Called once the app is out of sight. */
     fun hidden() {
+        updates.hidden(returning = handedOver)
         if (leaving) closeLinked()
         leaving = false
     }

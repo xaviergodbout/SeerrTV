@@ -7,6 +7,14 @@
             <certificates src="user" />
         </trust-anchors>
     </base-config>
+    <!-- The app's own updates. -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">github.com</domain>
+        <domain includeSubdomains="true">githubusercontent.com</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
     <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="true">plex.tv</domain>
         <domain includeSubdomains="true">tmdb.org</domain>

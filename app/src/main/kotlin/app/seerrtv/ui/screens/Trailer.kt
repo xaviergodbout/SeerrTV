@@ -43,7 +43,7 @@ fun TrailerScreen(app: AppState, screen: Screen.Trailer) {
         if (video == null) {
             val youTube = rememberYouTubeOpener()
             Notice("This trailer can’t play here", "YouTube didn’t play it inside the app.", action = "Open in ${youTube.app?.name ?: "YouTube"}", icon = Icons.Play) {
-                if (!youTube.open(screen.videos.first())) app.show("No app on this TV can play the trailer")
+                if (youTube.open(screen.videos.first())) app.handOver() else app.show("No app on this TV can play the trailer")
             }
             return@Box
         }

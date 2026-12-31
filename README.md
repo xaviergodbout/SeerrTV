@@ -17,6 +17,7 @@
 - Look through a show's seasons before you request anything. Open an episode to read its full description and see its rating, air date, and length.
 - Watch trailers without leaving the app. If one can't play there, you can open it in TizenTube or YouTube.
 - Show all anime, only the big hits, or none while browsing, under **Settings**.
+- Update from the TV: SeerrTV tells you when a new release is out, and can install it by itself.
 - Follow your requests, and approve or decline them if you manage the server.
 - Sign in with Plex, Jellyfin, Emby, a Seerr account, or an API key.
 
@@ -56,6 +57,17 @@ The last command is optional, but makes navigation smoother right away.
 ### First start
 
 Open SeerrTV, pick your server or type its address, and sign in.
+
+### Updates
+
+From version 1.5.0 on, SeerrTV finds new releases on this page itself. In **Settings**, choose **Update to** the new version, or turn on **Automatic updates**. The first time, the TV asks you to allow SeerrTV to install unknown apps.
+
+- **Android 12 and later:** automatic updates install after you leave the app, normally without asking.
+- **Older versions:** the TV asks you to confirm each update, so SeerrTV tells you when there is one.
+
+SeerrTV asks GitHub for the newest release when it starts, and again after a few hours of use. It sends nothing about your account or your server.
+
+If you publish your own fork, change the address in `Releases.kt`. The app offers a release when its tag is a higher version number than the app's, such as `v1.6.0`, and an APK is attached. Drafts and pre-releases are skipped.
 
 ## Open a title from another app
 
